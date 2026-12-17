@@ -1,0 +1,18 @@
+groups:
+  - name: taskflow
+    rules:
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[2m]))) > 0.5
+        for: 30s
+        annotations:
+          summary: TaskFlow p95 exceeds 500 ms
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 15s
+        annotations:
+          summary: Backend metrics endpoint unreachable
+      - alert: HttpErrorBurst
+        expr: sum(increase(http_requests_total{status=~"[45].."}[1m])) > 20
+        for: 10s
+        annotations:
+          summary: More than 20 client or server errors in one minute

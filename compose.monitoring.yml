@@ -1,0 +1,33 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - metrics:/prometheus
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    ports: ["127.0.0.1:9100:9100"]
+    command: ["--path.procfs=/host/proc","--path.sysfs=/host/sys"]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    ports: ["127.0.0.1:8085:8080"]
+    volumes:
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports: ["127.0.0.1:3002:3000"]
+    volumes:
+      - dashboards:/var/lib/grafana
+      - ./monitoring/dashboard.json:/var/lib/grafana/dashboards/taskflow.json:ro
+      - ./monitoring/datasource.yml:/etc/grafana/provisioning/datasources/taskflow.yml:ro
+      - ./monitoring/provider.yml:/etc/grafana/provisioning/dashboards/taskflow.yml:ro
+volumes:
+  metrics:
+  dashboards:
