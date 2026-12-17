@@ -7,3 +7,10 @@ dist/
 crash.log
 report.json
 junit.xml
+
+reports/
+*.tfplan
+*.tfvars
+*.auto.tfvars.json
+verify.local.env
+*.pem
